@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Media Deck (GIF + MP4 + YouTube)</title>
+  <!-- Helps some embedded providers (incl. YouTube) behave better in certain environments -->
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Tiny discrete cues -->
+  <button id="leftCue" class="cue cue-left" title="Open media panel" aria-label="Open media panel"></button>
+  <button id="bottomCue" class="cue cue-bottom" title="Open highlights panel" aria-label="Open highlights panel"></button>
+
+  <!-- Main viewing space -->
+  <main id="viewer" aria-label="Media viewer" tabindex="0">
+    <div id="emptyState" class="empty-state">
+      <div id="emptyTitle" class="empty-title">Media Deck</div>
+      <div id="emptySubtitle" class="empty-subtitle">Add GIF/MP4 files, or paste a YouTube link from the left cue.</div>
+      <button id="startBtn" class="start-btn">Start</button>
+      <div class="empty-hint">
+        Keys: ←/→ to step, Space for liminal, click viewer then 1–9 for FX (0 clears). Backspace = escape
+      </div>
+    </div>
+
+    <video id="videoPlayer" class="media-el" playsinline muted></video>
+    <img id="gifPlayer" class="media-el" alt="GIF playback" />
+
+    <!-- YouTube wrapper (created/controlled via the Iframe API) -->
+    <div id="ytWrapper" class="media-el yt-wrapper" aria-hidden="true">
+      <div id="ytPlayer" aria-hidden="true"></div>
+    </div>
+
+    <!-- FX overlay canvas (for interactive effects) -->
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Floating highlights layer -->
+    <div id="floatingLayer" aria-hidden="true"></div>
+
+    <!-- Tiny FX status toast -->
+    <div id="fxToast" class="fx-toast" aria-hidden="true"></div>
+
+    <!-- Liminal overlay -->
+    <div id="liminalOverlay" class="liminal hidden" aria-hidden="true">
+      <canvas id="liminalCanvas"></canvas>
+      <div class="liminal-hud">
+        <div class="liminal-title">Liminal space</div>
+        <div class="liminal-help">
+          Drag to create planes. Space or Backspace to exit.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Left panel: media lineup -->
+  <aside id="leftPanel" class="panel panel-left" aria-label="Media panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Media</div>
+        <div class="panel-subtitle">Drag to reorder. GIFs use a duration. YouTube cues can be muted per-item.</div>
+      </div>
+      <button id="closeLeft" class="icon-btn" title="Close" aria-label="Close media panel">✕</button>
+    </div>
+
+    <div class="panel-actions">
+      <input id="fileInput" type="file" accept=".gif, image/gif, .mp4, video/mp4" multiple hidden />
+      <button id="addFilesBtn" class="primary-btn">+ Add files</button>
+      <button id="addLinkBtn" class="secondary-btn">+ Add YouTube link</button>
+      <button id="clearPlaylistBtn" class="secondary-btn" title="Clears the playlist (does not affect highlights)">Clear</button>
+    </div>
+
+    <div class="panel-actions panel-actions-compact">
+      <input id="linkInput" type="text" class="link-input" placeholder="Paste YouTube URL or ID…" inputmode="url" />
+      <button id="confirmLinkBtn" class="secondary-btn">Add</button>
+    </div>
+
+    <div id="dropZone" class="drop-zone">
+      <div class="drop-title">Drop GIF/MP4 files here</div>
+      <div class="drop-subtitle">Or drop/paste a YouTube link. (Run on http://localhost for best results.)</div>
+    </div>
+
+    <ul id="mediaList" class="media-list" aria-label="Media list"></ul>
+
+    <div class="panel-footer">
+      <div class="small-muted">Tip: you can keep this panel open while the deck plays.</div>
+    </div>
+  </aside>
+
+  <!-- Bottom panel: highlights -->
+  <section id="bottomPanel" class="panel panel-bottom" aria-label="Highlights panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Highlights of the year</div>
+        <div class="panel-subtitle">Entries float across the screen during playback.</div>
+      </div>
+      <button id="closeBottom" class="icon-btn" title="Close" aria-label="Close highlights panel">✕</button>
+    </div>
+
+    <div class="highlights-controls">
+      <textarea id="highlightInput" rows="2" placeholder="Type a highlight and press Add…"></textarea>
+      <div class="highlights-buttons">
+        <button id="addHighlightBtn" class="primary-btn">Add</button>
+        <button id="toggleFloatBtn" class="secondary-btn">Pause floating</button>
+        <button id="clearHighlightsBtn" class="secondary-btn" title="Deletes all saved highlights">Clear library</button>
+      </div>
+    </div>
+
+    <div class="highlights-library">
+      <div class="library-title">Library</div>
+      <ul id="highlightsList" class="highlights-list"></ul>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
